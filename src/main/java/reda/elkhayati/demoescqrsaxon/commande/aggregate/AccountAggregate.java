@@ -3,6 +3,7 @@ package reda.elkhayati.demoescqrsaxon.commande.aggregate;
 import reda.elkhayati.demoescqrsaxon.commande.commands.AddAccountCommand;
 import reda.elkhayati.demoescqrsaxon.commande.commands.CreditAccountCommand;
 import reda.elkhayati.demoescqrsaxon.enums.AccountStatus;
+import reda.elkhayati.demoescqrsaxon.events.AccountActivatedEvent;
 import reda.elkhayati.demoescqrsaxon.events.AccountCreatedEvent;
 import reda.elkhayati.demoescqrsaxon.events.AccountCreditedEvent;
 import lombok.extern.slf4j.Slf4j;
@@ -40,6 +41,11 @@ public class AccountAggregate {
                 AccountStatus.CREATED,
                 command.getCurrency()
         ));
+        AggregateLifecycle.apply(
+                new AccountActivatedEvent(
+                        command.getId(),
+                        AccountStatus.ACTIVATED
+                ));
     }
 
     @EventSourcingHandler
