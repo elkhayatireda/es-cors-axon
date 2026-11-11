@@ -3,11 +3,9 @@ package reda.elkhayati.demoescqrsaxon.commande.aggregate;
 import reda.elkhayati.demoescqrsaxon.commande.commands.AddAccountCommand;
 import reda.elkhayati.demoescqrsaxon.commande.commands.CreditAccountCommand;
 import reda.elkhayati.demoescqrsaxon.commande.commands.DebitAccountCommand;
+import reda.elkhayati.demoescqrsaxon.commande.commands.UpdateAccountStatusCommand;
 import reda.elkhayati.demoescqrsaxon.enums.AccountStatus;
-import reda.elkhayati.demoescqrsaxon.events.AccountActivatedEvent;
-import reda.elkhayati.demoescqrsaxon.events.AccountCreatedEvent;
-import reda.elkhayati.demoescqrsaxon.events.AccountCreditedEvent;
-import reda.elkhayati.demoescqrsaxon.events.AccountDebitedEvent;
+import reda.elkhayati.demoescqrsaxon.events.*;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
@@ -112,5 +110,25 @@ public class AccountAggregate {
         log.info("############3 AccountDebitedEvent occured");
         this.accountId = event.getAccountId();
         this.balance = this.balance - event.getAmount();
+    }
+
+    //update status
+    @CommandHandler
+    public void handle(UpdateAccountStatusCommand command) {
+        //fonction de decision
+        log.info("############3 UpdateAccountStatusCommand received");
+        if (command.getStatus()==status) throw new RuntimeException("The account status is already " + status);
+        AggregateLifecycle.apply(
+                new AccountStatusUpdatedEvent(
+                        command.getId(),
+                        command.getStatus()
+                ));
+    }
+
+    @EventSourcingHandler
+    public void on(AccountStatusUpdatedEvent event) {
+        log.info("############3 AccountStatusUpdatedEvent occured");
+        this.accountId = event.getAccountId();
+        this.status = event.getStatus();
     }
 }

@@ -4,9 +4,11 @@ package reda.elkhayati.demoescqrsaxon.commande.controllers;
 import reda.elkhayati.demoescqrsaxon.commande.commands.AddAccountCommand;
 import reda.elkhayati.demoescqrsaxon.commande.commands.CreditAccountCommand;
 import reda.elkhayati.demoescqrsaxon.commande.commands.DebitAccountCommand;
+import reda.elkhayati.demoescqrsaxon.commande.commands.UpdateAccountStatusCommand;
 import reda.elkhayati.demoescqrsaxon.commande.dtos.AddNewAccountRequestDTO;
 import reda.elkhayati.demoescqrsaxon.commande.dtos.CreditAccountRequestDTO;
 import reda.elkhayati.demoescqrsaxon.commande.dtos.DebitAccountRequestDTO;
+import reda.elkhayati.demoescqrsaxon.commande.dtos.UpdateAccountStatusDTO;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.axonframework.eventsourcing.eventstore.EventStore;
 import org.springframework.web.bind.annotation.*;
@@ -59,6 +61,15 @@ public class AccountCommandController {
                 request.currency()
         ));
         return response;
+    }
+
+    @PutMapping("/updateStatus")
+    public CompletableFuture<String> updateStatus(@RequestBody UpdateAccountStatusDTO request){
+        CompletableFuture<String> result = this.commandGateway.send(new UpdateAccountStatusCommand(
+                request.accountId(),
+                request.status()
+        ));
+        return result;
     }
 
     @GetMapping("/events/{accountId}")
