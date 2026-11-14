@@ -1,8 +1,9 @@
 package reda.elkhayati.demoescqrsaxon.query.handlers;
 
-import reda.elkhayati.demoescqrsaxon.events.AccountCreatedEvent;
-import reda.elkhayati.demoescqrsaxon.events.AccountCreditedEvent;
+import reda.elkhayati.demoescqrsaxon.enums.OperationType;
+import reda.elkhayati.demoescqrsaxon.events.*;
 import reda.elkhayati.demoescqrsaxon.query.entities.Account;
+import reda.elkhayati.demoescqrsaxon.query.entities.AccountOperation;
 import reda.elkhayati.demoescqrsaxon.query.repository.AccountRepository;
 import reda.elkhayati.demoescqrsaxon.query.repository.OperationRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -27,9 +28,63 @@ public class AccountEventHandler {
                 .id(event.getAccountId())
                 .balance(event.getInitialBalance())
                 .status(event.getAccountStatus())
+                .currency(event.getCurrency())
                 .createdAt(eventMessage.getTimestamp())
                 .build();
         accountRepository.save(account);
 
     }
+
+    @EventHandler
+    public void on (AccountActivatedEvent event) {
+        log.info("#######################33 Query side AccountActivatedEvent received");
+
+        Account account = accountRepository.findById(event.getAccountId()).get();
+        account.setStatus(event.getAccountStatus());
+        accountRepository.save(account);
+    }
+
+    @EventHandler
+    public void on (AccountStatusUpdatedEvent event) {
+        log.info("#######################33 Query side AccountStatusUpdatedEvent received");
+
+        Account account = accountRepository.findById(event.getAccountId()).get();
+        account.setStatus(event.getStatus());
+        accountRepository.save(account);
+    }
+
+    @EventHandler
+    public void on (AccountDebitedEvent event, EventMessage eventMessage) {
+        log.info("#######################33 Query side AccountDebitedEvent received");
+
+        Account account = accountRepository.findById(event.getAccountId()).get();
+        AccountOperation accountOperation = AccountOperation.builder()
+                .amount(event.getAmount())
+                .date(eventMessage.getTimestamp())
+                .type(OperationType.DEBIT)
+                .currency(event.getCurrency())
+                .account(account)
+                .build();
+        operationRepository.save(accountOperation);
+        account.setBalance(account.getBalance() - accountOperation.getAmount());
+        accountRepository.save(account);
+    }
+
+    @EventHandler
+    public void on (AccountCreditedEvent event, EventMessage eventMessage){
+        log.info("#######################33 Query side AccountCreditedEvent received");
+
+        Account account = accountRepository.findById(event.getAccountId()).get();
+        AccountOperation accountOperation = AccountOperation.builder()
+                .amount(event.getAmount())
+                .date(eventMessage.getTimestamp())
+                .type(OperationType.CREDIT)
+                .currency(event.getCurrency())
+                .account(account)
+                .build();
+        operationRepository.save(accountOperation);
+        account.setBalance(account.getBalance()+accountOperation.getAmount());
+        accountRepository.save(account);
+    }
+
 }
